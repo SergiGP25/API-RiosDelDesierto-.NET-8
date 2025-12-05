@@ -3,6 +3,7 @@ using System.Linq;
 using Application.DTOs;
 using Application.Interfaces;
 using Domain.Entities;
+using Infrastructure.Repositories;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -10,12 +11,14 @@ public class ClientesController : ControllerBase
 {
     private readonly IClienteRepository _clienteRepository;
     private readonly IReporteService _reporteService;
+    private readonly ITipoDocumentoRepository _tipoDocumentoRepository;
 
-    public ClientesController(IClienteRepository clienteRepository, IReporteService reporteService)
+    public ClientesController(IClienteRepository clienteRepository, IReporteService reporteService, ITipoDocumentoRepository tipoDocumentoRepository)
     {
        
         _clienteRepository = clienteRepository;
         _reporteService = reporteService;
+        _tipoDocumentoRepository = tipoDocumentoRepository;
     }
 
     /// <summary>
@@ -24,10 +27,10 @@ public class ClientesController : ControllerBase
     [HttpGet("{numeroDocumento}")]
     [ProducesResponseType(typeof(ClienteConsultaDto), 200)]
     [ProducesResponseType(404)]
-    public async Task<IActionResult> GetByDocumento(string numeroDocumento)
+    public async Task<IActionResult> GetByDocumento(int tipoDocumento, string numeroDocumento)
     {
         // 1. Consulta al Repositorio
-        Cliente cliente = await _clienteRepository.GetByDocumentoAsync(numeroDocumento);
+        Cliente cliente = await _clienteRepository.GetByDocumentoAsync(tipoDocumento, numeroDocumento);
         if (cliente == null)
         {
             return NotFound($"Cliente con número de documento {numeroDocumento} no encontrado.");
@@ -55,13 +58,13 @@ public class ClientesController : ControllerBase
     /// <summary>
     /// Generera un archivo exportable con la información del cliente.
     /// </summary>
-    [HttpGet("export/{numeroDocumento}")]
+    [HttpGet("Reporte/{numeroDocumento}")]
     [ProducesResponseType(200)]
     [ProducesResponseType(404)]
-    public async Task<IActionResult> ExportarCliente(string numeroDocumento, [FromQuery] string formato = "csv")
+    public async Task<IActionResult> ExportarCliente(int tipoDocumento,string numeroDocumento, [FromQuery] string formato = "csv")
     {
       
-        Cliente cliente = await _clienteRepository.GetByDocumentoAsync(numeroDocumento);
+        Cliente cliente = await _clienteRepository.GetByDocumentoAsync(tipoDocumento ,numeroDocumento);
         if (cliente == null)
         {
             return NotFound($"Cliente con número de documento {numeroDocumento} no encontrado para exportar.");
@@ -110,5 +113,18 @@ public class ClientesController : ControllerBase
         string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
         return File(fileBytes, contentType, fileName);
+    }
+    [HttpGet("Documentos")]
+    [ProducesResponseType(typeof(TipoDocumentoDto), 200)]
+    public async Task<ActionResult<IEnumerable<TipoDocumento>>> GetTiposDocumento()
+    {
+        var tipos = await _tipoDocumentoRepository.GetAllAsync();
+        var documentosDto = tipos.Select(t => new TipoDocumentoDto
+        {
+            Id = t.TipoDocumentoId, 
+            Documento = t.Codigo,
+            Descripcion = t.Descripcion
+        }).ToList();
+        return Ok(documentosDto);
     }
 }

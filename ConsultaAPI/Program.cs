@@ -24,10 +24,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 // 4. Inyección de Dependencias de Servicios de Reporte
 builder.Services.AddScoped<IReporteService, ReporteService>();
+builder.Services.AddScoped<ITipoDocumentoRepository, TipoDocumentoRepository>();
+
 // 5. Configuración CORS
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("CorsPolicy", policy =>
+    options.AddPolicy("AllowAll", policy =>
     {
         policy.AllowAnyHeader()
               .AllowAnyMethod()
@@ -63,7 +65,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseCors("CorsPolicy");
+app.UseCors("AllowAll");
 app.UseAuthorization();
 app.MapControllers();
 

@@ -55,12 +55,17 @@ GET /api/Clientes/{numeroDocumento}
 
 ### Exportar Cliente
 ```
-GET /api/Clientes/export/{numeroDocumento}?formato=csv
+GET /api/Clientes/Reporte/{numeroDocumento}?formato=csv
 ```
 
 ### Reporte de Fidelización
 ```
 GET /api/Clientes/reporte-fidelizacion
+```
+
+### Obtener Tipos de Documentos
+```
+GET /api/Clientes/Documentos
 ```
 
 ## 🐳 Docker

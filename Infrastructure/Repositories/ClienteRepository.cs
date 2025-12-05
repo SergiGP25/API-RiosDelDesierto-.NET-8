@@ -19,14 +19,15 @@ namespace Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<Cliente> GetByDocumentoAsync(string numeroDocumento)
+        public async Task<Cliente> GetByDocumentoAsync(int tipoDocumentoId, string numeroDocumento)
         {
-            // Usamos EF Core para buscar el cliente y cargamos explícitamente las compras
-            // y el tipo de documento asociado
+            // Usamos EF Core para buscar el cliente por TipoDocumentoId Y NumeroDocumento
             return await _context.Clientes
-                                 .Include(c => c.TipoDocumento)
-                                 .Include(c => c.Compras)
-                                 .FirstOrDefaultAsync(c => c.NumeroDocumento == numeroDocumento);
+                                  .Include(c => c.TipoDocumento) // Incluye el tipo de documento
+                                  .Include(c => c.Compras)        // Incluye el historial de compras
+                                  .FirstOrDefaultAsync(c =>
+                                      c.TipoDocumentoId == tipoDocumentoId &&
+                                      c.NumeroDocumento == numeroDocumento);
         }
 
         public async Task<List<Cliente>> GetClientesFidelizablesAsync(DateTime fechaInicio, decimal montoMinimo)

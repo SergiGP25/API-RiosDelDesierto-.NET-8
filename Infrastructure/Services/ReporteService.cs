@@ -9,84 +9,119 @@ public class ReporteService : IReporteService
 {
     public Task<byte[]> ExportarClienteAsync(Cliente cliente, ExportFormat format)
     {
-        // Usaremos StringBuilder para construir el contenido del archivo
         var sb = new StringBuilder();
 
-        // 1. Cabecera (Headers)
-        sb.AppendLine("Campo,Valor");
+        // BLOQUE DE DATOS DEL CLIENTE
 
-        // 2. Datos del Cliente
-        sb.AppendLine($"Tipo Documento,{cliente.TipoDocumento.Codigo}");
-        sb.AppendLine($"Número Documento,{cliente.NumeroDocumento}");
-        sb.AppendLine($"Nombre Completo,{cliente.Nombre} {cliente.Apellido}");
-        sb.AppendLine($"Correo,{cliente.Correo}");
-        sb.AppendLine($"Teléfono,{cliente.Telefono}");
-        sb.AppendLine("---,---");
+        sb.AppendLine("Tipo Documento,Numero Documento,Nombre,Apellido,Correo,Telefono");
 
-        // 3. Cabecera de Compras
-        sb.AppendLine("ID Compra,Fecha,Monto,Descripción");
+        sb.AppendLine(
+            $"{cliente.TipoDocumento.Codigo}," +
+            $"{cliente.NumeroDocumento}," +
+            $"{cliente.Nombre}," +
+            $"{cliente.Apellido}," +
+            $"{cliente.Correo}," +
+            $"{cliente.Telefono}"
+        );
 
-        // 4. Datos de Compras
+        // Línea vacía entre bloques
+        sb.AppendLine();
+
+        // BLOQUE DE COMPRAS
+
+        sb.AppendLine("Fecha Compra,Monto,Descripcion");
+
+        decimal totalCompras = 0;
+
         foreach (var compra in cliente.Compras.OrderByDescending(c => c.FechaCompra))
         {
-            var montoFormato = compra.MontoTotal.ToString("N0", CultureInfo.GetCultureInfo("es-CO")); // Formato 1.000.000
-            sb.AppendLine($"{compra.CompraId},{compra.FechaCompra.ToShortDateString()},{montoFormato},{compra.Descripcion}");
+            totalCompras += compra.MontoTotal;
+
+            // Evitar comas en la descripción para no romper el CSV
+            var descripcionLimpia = compra.Descripcion?.Replace(",", " ");
+
+            sb.AppendLine(
+                $"{compra.FechaCompra:yyyy-MM-dd HH:mm:ss}," +
+                $"{compra.MontoTotal.ToString(CultureInfo.InvariantCulture)}," +
+                $"{descripcionLimpia}"
+            );
         }
 
-        // Convertir el contenido a bytes
+        // TOTAL FINAL
+
+        sb.AppendLine();
+        sb.AppendLine($"TOTAL,{totalCompras.ToString(CultureInfo.InvariantCulture)},");
+
+        // Convertir a bytes
         var fileBytes = Encoding.UTF8.GetBytes(sb.ToString());
 
-        // Devolvemos el array de bytes que el controlador retornará como archivo
         return Task.FromResult(fileBytes);
     }
-
-    /// <summary>
-    /// Crea un reporte en Excel con datos básicos de clientes que superan 5'000.000 COP en el último mes.
-    /// </summary>
     public Task<byte[]> GenerarReporteFidelizacionAsync(List<Cliente> clientes)
     {
         using (var workbook = new XLWorkbook())
         {
-            // Nombre y configuración de la hoja de cálculo
             var worksheet = workbook.Worksheets.Add("Clientes Fidelizables");
 
-            // 1. Definición de Cabeceras
-            worksheet.Cell(1, 1).Value = "Número Documento";
-            worksheet.Cell(1, 2).Value = "Nombre Completo";
-            worksheet.Cell(1, 3).Value = "Correo";
-            worksheet.Cell(1, 4).Value = "Teléfono";
-            worksheet.Cell(1, 5).Value = "Monto Total Compras (Último Mes)"; // Requerimiento
-
-            // Estilo de la cabecera
+            //  TÍTULO PRINCIPAL DEL REPORTE
+            worksheet.Cell("A1").Value = "REPORTE DE CLIENTES FIDELIZABLES";
+            worksheet.Range("A1:E1").Merge();
             worksheet.Range("A1:E1").Style.Font.Bold = true;
-            worksheet.Range("A1:E1").Style.Fill.BackgroundColor = XLColor.LightGray;
+            worksheet.Range("A1:E1").Style.Font.FontSize = 16;
+            worksheet.Range("A1:E1").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
-            // 2. Llenado de Filas con datos de clientes fidelizables
-            int currentRow = 2;
+            // Subtítulo (fecha de generación)
+            worksheet.Cell("A2").Value = $"Fecha de generación: {DateTime.Now:dd/MM/yyyy}";
+            worksheet.Range("A2:E2").Merge();
+            worksheet.Range("A2:E2").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+            
+            worksheet.Cell(4, 1).Value = "Número Documento";
+            worksheet.Cell(4, 2).Value = "Nombre Completo";
+            worksheet.Cell(4, 3).Value = "Correo";
+            worksheet.Cell(4, 4).Value = "Teléfono";
+            worksheet.Cell(4, 5).Value = "Monto Total Compras (Último Mes)";
+
+            var headerRange = worksheet.Range("A4:E4");
+            headerRange.Style.Font.Bold = true;
+            headerRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#D9D9D9");
+            headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+            
+            int currentRow = 5;
+
             foreach (var cliente in clientes)
             {
-                // Calcular el monto total de las compras del último mes (ya filtrado en el repositorio)
                 var montoTotalUltimoMes = cliente.Compras.Sum(c => c.MontoTotal);
 
-                // Columna A: Número Documento
                 worksheet.Cell(currentRow, 1).Value = cliente.NumeroDocumento;
-                // Columna B: Nombre Completo
                 worksheet.Cell(currentRow, 2).Value = $"{cliente.Nombre} {cliente.Apellido}";
-                // Columna C: Correo
                 worksheet.Cell(currentRow, 3).Value = cliente.Correo;
-                // Columna D: Teléfono
                 worksheet.Cell(currentRow, 4).Value = cliente.Telefono;
-                // Columna E: Monto Total de Compras (Formato de moneda COP)
                 worksheet.Cell(currentRow, 5).Value = montoTotalUltimoMes;
-                worksheet.Cell(currentRow, 5).Style.NumberFormat.Format = "$ #,##0.00"; // Formato de moneda
+
+                // Formato moneda
+                worksheet.Cell(currentRow, 5).Style.NumberFormat.Format = "$ #,##0.00";
 
                 currentRow++;
             }
 
-            // Ajustar el ancho de las columnas
+            var tableRange = worksheet.Range($"A4:E{currentRow - 1}");
+
+            // Bordes de la tabla
+            tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            tableRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+            // Filtros automáticos
+            worksheet.Range($"A4:E4").SetAutoFilter();
+
+            // Congelar fila de cabecera
+            worksheet.SheetView.FreezeRows(4);
+
+            // Ajuste automático de columnas
             worksheet.Columns().AdjustToContents();
 
-            // 3. Devolver el archivo como array de bytes
+            
             using (var stream = new MemoryStream())
             {
                 workbook.SaveAs(stream);

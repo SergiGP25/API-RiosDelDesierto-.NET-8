@@ -8,7 +8,7 @@ namespace Application.DTOs
 {
     public class ClienteConsultaDto
     {
-        // Datos básicos del cliente [cite: 5]
+        // Datos básicos del cliente 
         public string TipoDocumento { get; set; }
         public string NumeroDocumento { get; set; }
         public string Nombre { get; set; }
@@ -16,7 +16,7 @@ namespace Application.DTOs
         public string Correo { get; set; }
         public string Telefono { get; set; }
 
-       // Compras asociadas al cliente [cite: 5]
+       // Compras asociadas al cliente 
         public List<CompraDto> Compras { get; set; } = new List<CompraDto>();
     }
 }

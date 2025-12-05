@@ -7,7 +7,6 @@ using ClosedXML.Excel;
 
 public class ReporteService : IReporteService
 {
-    // Implementación para la exportación de un solo cliente
     public Task<byte[]> ExportarClienteAsync(Cliente cliente, ExportFormat format)
     {
         // Usaremos StringBuilder para construir el contenido del archivo
@@ -41,7 +40,6 @@ public class ReporteService : IReporteService
         return Task.FromResult(fileBytes);
     }
 
-    // El método de reporte de fidelización se implementará en el siguiente paso
     /// <summary>
     /// Crea un reporte en Excel con datos básicos de clientes que superan 5'000.000 COP en el último mes.
     /// </summary>

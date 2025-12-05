@@ -10,14 +10,13 @@ namespace Domain.Entities
     {
         public int ClienteId { get; set; }
         public int TipoDocumentoId { get; set; }
-        public string NumeroDocumento { get; set; } // Campo de búsqueda [cite: 8, 10, 12]
-        public string Nombre { get; set; } // [cite: 5, 13]
-        public string Apellido { get; set; } // [cite: 5, 14]
-        public string Correo { get; set; } // [cite: 5, 15]
-        public string Telefono { get; set; } // [cite: 5, 16]
+        public string NumeroDocumento { get; set; } 
+        public string Nombre { get; set; } 
+        public string Apellido { get; set; } 
+        public string Correo { get; set; } 
+        public string Telefono { get; set; }
 
-        // Navegación (para acceder a las compras)
         public TipoDocumento TipoDocumento { get; set; }
-        public ICollection<Compra> Compras { get; set; } // Modelo con compras asociadas 
+        public ICollection<Compra> Compras { get; set; }
     }
 }

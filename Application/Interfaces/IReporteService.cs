@@ -12,7 +12,7 @@ namespace Application.Interfaces
         // Genera el archivo para la consulta individual (CSV/TXT)
         Task<byte[]> ExportarClienteAsync(Cliente cliente, ExportFormat format);
 
-        // Genera el reporte de fidelización (Excel) [cite: 18]
+        // Genera el reporte de fidelización (Excel)
         Task<byte[]> GenerarReporteFidelizacionAsync(List<Cliente> clientes);
     }
 

@@ -16,20 +16,11 @@ namespace Infrastructure.Persistence
         public DbSet<TipoDocumento> TipoDocumentos { get; set; }
         public DbSet<Compra> Compras { get; set; }
 
-        // Constructor para la inyección de dependencias (se usará en el proyecto Api)
+        // Constructor para la inyección de dependencias
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
         }
-
-        // Configuración de la Conexión a SQLite
-        // Si no usas inyección de dependencias, puedes usar este método
-        /* protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            // Se crea el archivo de base de datos 'RiosDelDesierto.db' en la carpeta de ejecución
-            optionsBuilder.UseSqlite("Data Source=RiosDelDesierto.db");
-        }
-        */
 
         // Configuración del Modelado de Datos (Mapping)
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -41,7 +32,7 @@ namespace Infrastructure.Persistence
                 .HasForeignKey(c => c.TipoDocumentoId);
 
             // 2. Definición del índice único para la búsqueda
-           // La consulta de clientes es por "número de documento" [cite: 10]
+           // La consulta de clientes es por "número de documento"
             modelBuilder.Entity<Cliente>()
                 .HasIndex(c => c.NumeroDocumento)
                 .IsUnique();
@@ -52,16 +43,12 @@ namespace Infrastructure.Persistence
                 .WithMany(cl => cl.Compras)
                 .HasForeignKey(c => c.ClienteId);
 
-            // 4. Seed Data (Carga de datos iniciales)
-            // Se necesita tener "suficientes datos" para pruebas [cite: 28] y los tipos de documentos[cite: 7].
+            // 4. Seed Data
             modelBuilder.Entity<TipoDocumento>().HasData(
                 new TipoDocumento { TipoDocumentoId = 1, Codigo = "NIT", Descripcion = "Número de Identificación Tributaria" },
                 new TipoDocumento { TipoDocumentoId = 2, Codigo = "CC", Descripcion = "Cédula de Ciudadanía" },
                 new TipoDocumento { TipoDocumentoId = 3, Codigo = "PASS", Descripcion = "Pasaporte" }
             );
-
-            // Aquí iría el Seed Data para Clientes y Compras (ver paso siguiente).
-            // Definición de variables para la prueba
             var fechaHaceUnMes = DateTime.Now.AddMonths(-1).Date;
             var fechaReciente = DateTime.Now.Date;
 
@@ -78,7 +65,7 @@ namespace Infrastructure.Persistence
                     Correo = "ana.martinez@email.com",
                     Telefono = "3001234567"
                 },
-                // CLIENTE 2: No Fidelizable (Compras menores a 5'000.000 COP)
+                // CLIENTE 2: No Fidelizable 
                 new Cliente
                 {
                     ClienteId = 2,
@@ -89,7 +76,7 @@ namespace Infrastructure.Persistence
                     Correo = "contacto@riosdeldesierto.com",
                     Telefono = "6011112233"
                 },
-                // CLIENTE 3: No Fidelizable (Búsqueda única para la API)
+                // CLIENTE 3: No Fidelizable 
                 new Cliente
                 {
                     ClienteId = 3,
@@ -109,7 +96,7 @@ namespace Infrastructure.Persistence
                 {
                     CompraId = 1,
                     ClienteId = 1,
-                    FechaCompra = fechaReciente.AddDays(-5), // Reciente
+                    FechaCompra = fechaReciente.AddDays(-5), 
                     MontoTotal = 3000000,
                     Descripcion = "Compra de equipos de alta gama"
                 },
@@ -117,7 +104,7 @@ namespace Infrastructure.Persistence
                 {
                     CompraId = 2,
                     ClienteId = 1,
-                    FechaCompra = fechaReciente.AddDays(-15), // Reciente
+                    FechaCompra = fechaReciente.AddDays(-15), 
                     MontoTotal = 3500000,
                     Descripcion = "Servicio de consultoría especializada"
                 },

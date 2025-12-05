@@ -9,10 +9,8 @@ namespace Domain.Entities
     public class TipoDocumento
     {
         public int TipoDocumentoId { get; set; }
-        public string Codigo { get; set; } // Ej: "CC", "NIT", "PASS"
+        public string Codigo { get; set; } 
         public string Descripcion { get; set; }
-
-        // Navegación
         public ICollection<Cliente> Clientes { get; set; }
     }
 }

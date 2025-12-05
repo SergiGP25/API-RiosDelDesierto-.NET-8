@@ -11,10 +11,8 @@ namespace Domain.Entities
         public int CompraId { get; set; }
         public int ClienteId { get; set; }
         public DateTime FechaCompra { get; set; }
-        public decimal MontoTotal { get; set; } // Necesario para el reporte de fidelización 
-        public string Descripcion { get; set; } // Opcional, campo que considere necesario 
-
-        // Navegación (para acceder al cliente)
+        public decimal MontoTotal { get; set; } 
+        public string Descripcion { get; set; }
         public Cliente Cliente { get; set; }
     }
 }

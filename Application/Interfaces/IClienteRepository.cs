@@ -9,10 +9,10 @@ namespace Application.Interfaces
 {
     public interface IClienteRepository
     {
-        // Requerimiento de la API: Consultar por número de documento [cite: 10]
+        // Consultar por número de documento 
         Task<Cliente> GetByDocumentoAsync(string numeroDocumento);
 
-        // Requerimiento de Fidelización: Obtener clientes que cumplan la condición [cite: 18]
+        // Obtener clientes que cumplan la condición de 5'000.000 millones
         Task<List<Cliente>> GetClientesFidelizablesAsync(DateTime fechaInicio, decimal montoMinimo);
     }
 }

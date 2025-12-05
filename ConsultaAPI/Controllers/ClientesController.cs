@@ -24,7 +24,7 @@ public class ClientesController : ControllerBase
     /// <summary>
     /// Consulta informacion del cliente por numero de documento.
     /// </summary>
-    [HttpGet("{numeroDocumento}")]
+    [HttpGet("{tipoDocumento}/{numeroDocumento}")]
     [ProducesResponseType(typeof(ClienteConsultaDto), 200)]
     [ProducesResponseType(404)]
     public async Task<IActionResult> GetByDocumento(int tipoDocumento, string numeroDocumento)
@@ -58,7 +58,7 @@ public class ClientesController : ControllerBase
     /// <summary>
     /// Generera un archivo exportable con la información del cliente.
     /// </summary>
-    [HttpGet("Reporte/{numeroDocumento}")]
+    [HttpGet("Reporte/{tipoDocumento}/{numeroDocumento}")]
     [ProducesResponseType(200)]
     [ProducesResponseType(404)]
     public async Task<IActionResult> ExportarCliente(int tipoDocumento,string numeroDocumento, [FromQuery] string formato = "csv")

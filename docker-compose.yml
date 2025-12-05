@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  consultaapi:
+    # El nombre de la imagen que se creará (puedes elegir otro)
+    image: consultaapi-image
+    
+    # Instruye a Docker Compose para construir la imagen usando el Dockerfile
+    build:
+      context: . 
+      dockerfile: Dockerfile
+      
+    # Mapea el puerto del host (tu máquina) al puerto expuesto en el contenedor (8080)
+    # Aquí mapeamos el puerto 80 del host al puerto 8080 del contenedor
+    ports:
+      - "80:8080"
+      
+    # Variables de entorno específicas del contenedor (opcional)
+    environment:
+      # Desactiva la redirección HTTPS en el contenedor, simplificando la configuración inicial
+      ASPNETCORE_ENVIRONMENT: Development
+      
+    # Volumen para persistir la base de datos SQLite
+    volumes:
+      - ./data:/app/data

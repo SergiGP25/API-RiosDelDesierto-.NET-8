@@ -1,0 +1,6 @@
+@ConsultaAPI_HostAddress = http://localhost:5292
+
+GET {{ConsultaAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
